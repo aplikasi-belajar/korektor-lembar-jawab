@@ -558,13 +558,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 <script>
 'use strict';
-const APP_VERSION='5.7';
+const APP_VERSION='5.9';
 function kualitasPdf(){ try{ return localStorage.getItem('korektor_fleksibel_kualitas_pdf')==='standar'?'standar':'tinggi'; }catch(e){ return 'tinggi'; } }
 /* ============ Konstanta ============ */
 const JENIS = {PG:'Pilihan Ganda', PGK:'Pilihan Ganda Kompleks', JODOH:'Menjodohkan', ISIAN:'Isian Singkat', URAIAN:'Uraian'};
 const JENIS_URUT = ['PG','PGK','JODOH','ISIAN','URAIAN'];
-const MAXS = {PG:3, PGK:3, JODOH:3, ISIAN:3, URAIAN:6}; /* Uraian: 1 poin usaha (berdiri sendiri) + 0 sampai 5 poin isi */
-const IDX_UR=[0,1,2,3,4,4,5]; const idxUr=n=>IDX_UR[Math.max(0,Math.min(6,Math.round(n)))];
+const MAXS = {PG:1, PGK:2, JODOH:1, ISIAN:2, URAIAN:3};
+const IDX_UR=[0,1,3,5]; const idxUr=n=>IDX_UR[Math.max(0,Math.min(3,Math.ceil(n-1e-9)))];
+const fmtSkor=n=>{ n=Math.round((Number(n)||0)*100)/100; return Number.isInteger(n)?String(n):String(n).replace('.',','); };
 const TEKS_SALAH = 'Ayo belajar lagi ya... tetap semangat!';
 const TEKS_TULISAN = 'Menulisnya jelas dan rapi ya... !';
 const PARAF_BAWAAN={url:'data:image/png;base64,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',w:320,h:260};
@@ -698,8 +699,8 @@ function infoBobot(it){
   if(!bobotAktif(it)) return h+'<div class="muted" style="margin:4px 0">Belum ada bobot, jadi soal ini memakai aturan lama (kira-kira 80% unsur lengkap = nilai penuh). Klik <b>Bagi rata</b> untuk memakai komponen berbobot.</div>';
   const w=(it.bobot||[]); const s=Math.round(w.reduce((a,b)=>a+(parseFloat(b)||0),0)*100)/100;
   if(w.length!==P) return h+`<div class="note" style="margin:4px 0">Jumlah bobot (${w.length}) tidak sama dengan jumlah komponen (${P}), jadi sementara semua komponen dianggap sama bobotnya. Perbaiki bobotnya atau klik <b>Bagi rata</b>.</div>`;
-  if(Math.abs(s-BOBOT_TOTAL)>=0.05) return h+`<div class="note" style="margin:4px 0">Jumlah bobot ${fmtBobot(s)}, seharusnya 5 (1 poin lagi untuk "ada usaha menjawab"). Skor tetap dihitung proporsional, jadi bobot diskalakan otomatis ke 5.</div>`;
-  return h+'<div class="muted" style="margin:4px 0">Jumlah bobot 5. Skor = 1 poin (ada usaha menjawab) + jumlah bobot komponen yang terpenuhi, maksimal 6.</div>';
+  if(Math.abs(s-BOBOT_TOTAL)>=0.05) return h+`<div class="note" style="margin:4px 0">Jumlah bobot ${fmtBobot(s)}, seharusnya 5. Skor tetap dihitung proporsional, jadi bobot diskalakan otomatis ke 5.</div>`;
+  return h+'<div class="muted" style="margin:4px 0">Jumlah bobot 5. Jawaban lengkap (skor 3) bila komponen yang terpenuhi mencapai sekitar 80% bobot; di bawah itu kurang lengkap (2); ada jawaban tetapi tidak ada komponen terpenuhi 1.</div>';
 }
 function peringatanKata(it){ const P=(it.poin||[]).length; const nk=(it.kata||[]).filter((x,j)=>String(x||'').trim()&&j>=P).length; return nk?`<div class="note" style="margin:4px 0">Ada ${nk} baris kata kunci di luar jumlah poin (${P}), jadi belum dipakai. Untuk menambah jawaban alternatif, tulis poinnya di kotak <b>Poin kunci</b> di atas, pada baris yang sama nomornya.</div>`:''; }
 function bentukUraian(it){ return it.bentuk==='narasi'?'narasi':'pointer'; }
@@ -742,7 +743,7 @@ function rincianKomponen(it,a){
 function skorKomponen(it,a){
   const r=rincianKomponen(it,a);
   if(r.m+r.mt<=0) return a.ada_usaha===false?0:1;
-  let s=Math.min(MAXS.URAIAN,1+r.kom);
+  let s=(r.m+r.mt)/r.tot>=0.8?3:2; /* lengkap bila komponen terpenuhi sekitar 80% bobot ke atas */
   if(a.salah_fakta&&s>=2) s-=1;
   return s;
 }
@@ -750,19 +751,16 @@ function penyebutUraian(it){ const P=(it.poin||[]).length; const N=jumlahDiminta
 /* Residu: butir jawaban yang salah/tidak diminta pada soal Uraian pointer. Bila ada residu, skor dibatasi setengah skor maksimal (3 dari 6). */
 function sanksiResidu(it){ return it&&it.jenis==='URAIAN'&&(it.poin||[]).length>0&&bentukUraian(it)==='pointer'&&!bobotAktif(it)&&it.tanpaSanksi!==true; }
 function residuAktif(it,a){ return sanksiResidu(it)&&(parseInt(a&&a.residu,10)||0)>0; }
-const BATAS_RESIDU=Math.ceil(MAXS.URAIAN/2);
+const BATAS_RESIDU=Math.ceil(MAXS.URAIAN/2); /* 2 dari 3 */
 function skorUraian(it,a,jw){
-  /* Skor Uraian maksimal 6 = 1 poin usaha (berdiri sendiri) + 0 sampai 5 poin isi. Isi sebanding dengan butir yang tepat: 5 x tepat / yang dituntut. */
+  /* Uraian: lengkap 3; kurang lengkap 2; jawaban salah (ada usaha) 1; tidak dijawab 0. */
   const P=(it.poin||[]).length;
   if(!jw) return 0;
   if(P&&bobotAktif(it)) return skorKomponen(it,a);
-  if(!P){ const v=Number(a.skor_uraian); const isi=Number.isFinite(v)?(a.sk6?Math.max(0,Math.min(5,Math.round(v))):(v>=2?Math.min(5,Math.round(v)):0)):0; return (isi>0||a.ada_usaha!==false?1:0)+isi; }
+  if(!P){ const v=Number(a.skor_uraian); let s; if(!Number.isFinite(v)) s=1; else if(a.sk3) s=Math.max(0,Math.min(3,Math.round(v))); else if(a.sk6) s=v>=4?3:(v>=1?2:1); else s=v>=4?3:(v>=2?2:(v>=1?1:0)); if(s===0&&a.ada_usaha!==false) s=1; return s; }
   const k=new Set((a.poin_terpenuhi||[]).map(Number).filter(n=>n>=1&&n<=P)).size+Math.max(0,parseInt(a.tambahan,10)||0);
-  let isi=Math.round(5*Math.min(1,k/penyebutUraian(it)));
-  if(k>0&&isi<1) isi=1;
-  const usaha=(k>0||a.ada_usaha!==false)?1:0;
-  if(bentukUraian(it)==='narasi'&&a.salah_fakta&&isi>=1) isi-=1;
-  let s=usaha+isi;
+  let s=k<=0?(a.ada_usaha===false?0:1):(k>=penyebutUraian(it)?3:2);
+  if(bentukUraian(it)==='narasi'&&a.salah_fakta&&s>=2) s-=1;
   if(residuAktif(it,a)) s=Math.min(s,BATAS_RESIDU);
   return s;
 }
@@ -783,48 +781,46 @@ function teksJodohStatus(it,a,teks){
 function skorPG(it,jw){
   if(it.bs) it={...it,kunci:normBS(it.kunci)};
   const K=huruf(it.kunci), Sx=huruf(jw);
-  if(!K.length||!Sx.length) return norm(jw)===norm(it.kunci)?3:1;
-  if(sama(Sx,K)) return 3;
-  if(Sx.length===1) return 1;
-  return Sx.some(x=>K.includes(x))?2:1;
+  if(!K.length||!Sx.length) return norm(jw)===norm(it.kunci)?1:0;
+  return sama(Sx,K)?1:0;
 }
 function skorJodoh(it,a,jw){
   const kunciHuruf=huruf(it.kunci);
-  if(!kunciHuruf.length){ return norm(jw)===norm(it.kunci)?3:1; }
+  if(!kunciHuruf.length){ return norm(jw)===norm(it.kunci)?1:0; }
   const b=bagianJodoh(jw);
   const adaTeksKunci=teksKunciJodoh(it).length>0;
   const opsiOK=!!b.opsi&&sama(huruf(b.opsi),kunciHuruf);
-  if(b.opsi&&!b.teks) return opsiOK?3:1;
-  if(!adaTeksKunci){ return b.opsi?(opsiOK?3:1):(norm(jw)===norm(it.kunci)?3:1); }
+  if(b.opsi&&!b.teks) return opsiOK?1:0;
+  if(!adaTeksKunci){ return b.opsi?(opsiOK?1:0):(norm(jw)===norm(it.kunci)?1:0); }
   const st=teksJodohStatus(it,a,b.teks); const teksOK=st==='tepat'||st==='typo';
-  if(!b.opsi) return teksOK?3:1;
-  return opsiOK&&teksOK?3:(opsiOK||teksOK?2:1);
+  if(!b.opsi) return teksOK?1:0;
+  return opsiOK&&teksOK?1:0;
 }
 function perluCek(a){ return !!(a && !a.dicek && ((a.status&&a.status!=='ok')||a.nilai_ragu)); }
 function skorItem(it,a){
-  const max=isPoster(it)?maksPoster(it):(MAXS[it.jenis]||3);
+  const max=MAXS[it.jenis]||1;
   if(!a) return {skor:0,max,otomatis:0,manual:false,kosong:true,sementara:false};
   const jw=String(a.jawaban==null?'':a.jawaban).trim();
   let skor=0;
   const tt = a.status==='tidak_terbaca';
   const sementara = tt && !a.dicek;
-  if(tt&&(!a.dicek||!jw)) skor=1; /* ada jawaban tetapi sama sekali tidak terbaca: 1 (juga setelah dicek, selama gurunya belum menuliskan isinya); kosong sungguhan: 0 */
+  if(tt&&(!a.dicek||!jw)) skor=it.jenis==='URAIAN'?1:0; /* ada jawaban tetapi sama sekali tidak terbaca: 1 (juga setelah dicek, selama gurunya belum menuliskan isinya); kosong sungguhan: 0 */
   else if(it.jenis==='PG'){ skor=!jw?0:skorPG(it,it.bs?normBS(jw):jw); }
   else if(it.jenis==='PGK'){
     if(!jw) skor=0; else {
       const K=huruf(it.kunci),Sx=huruf(jw);
       const benar=Sx.filter(x=>K.includes(x)).length, salah=Sx.length-benar;
-      skor = samaPilihan(jw,it.kunci)?3:(benar>salah?2:1);
+      skor = samaPilihan(jw,it.kunci)?2:(benar>0?1:0);
     }
   }
   else if(it.jenis==='JODOH'){ skor=!jw?0:skorJodoh(it,a,jw); }
   else if(it.jenis==='ISIAN'){
     if(!jw) skor=0; else {
-      const map={tepat:3,typo:2,salah:1}; const oto=isianOtomatis(it,jw);
-      skor = oto==='tepat' ? 3 : (map[a.penilaian]!=null ? map[a.penilaian] : map[oto]);
+      const map={tepat:2,typo:1,salah:0}; const oto=isianOtomatis(it,jw);
+      skor = oto==='tepat' ? 2 : (map[a.penilaian]!=null ? map[a.penilaian] : (map[oto]||0));
     }
   }
-  else if(isPoster(it)){ skor=jw||a.foto?skorPoster(it,a):0; }
+  else if(isPoster(it)){ skor=jw||a.foto?Math.round(skorPoster(it,a)/maksPoster(it)*MAXS.URAIAN*100)/100:0; }
   else if(it.jenis==='URAIAN'){ skor=skorUraian(it,a,jw); }
   let manual=false, final=skor;
   if(a.skor_manual!==''&&a.skor_manual!=null&&Number.isFinite(Number(a.skor_manual))){ final=Math.max(0,Math.min(max,Number(a.skor_manual))); manual=true; }
@@ -841,6 +837,7 @@ function hitung(m,sid){
     if(perluCek(a)) flags++;
     if(perluNilai(it,a)) belum++;
   });
+  JENIS_URUT.forEach(j=>{ per[j].skor=Math.round(per[j].skor*100)/100; }); tot=Math.round(tot*100)/100;
   return {per,tot,max:mx,nilai:mx?Math.round(tot/mx*100):0,flags,belum};
 }
 function peringkat(m){
@@ -859,10 +856,9 @@ function teksOtomatis(it,a,r){
   if(it.jenis==='URAIAN') return TANGGAPAN_URAIAN[idxUr(r.skor)]||'';
   if(r.kosong) return TEKS_KOSONG;
   if(r.skor>=r.max) return 'Tepat sekali, pertahankan ya!';
-  if(it.jenis==='PG'&&r.skor===2) return 'Ada pilihanmu yang benar. Pilih satu jawaban saja ya.';
-  if(it.jenis==='JODOH'&&r.skor===2) return 'Sebagian sudah benar. Cocokkan opsi dan jawabannya ya.';
-  if(it.jenis==='PGK'&&r.skor===2) return 'Sudah ada yang benar. Coba lengkapi lagi ya.';
-  if(it.jenis==='ISIAN'&&r.skor===2) return 'Hampir tepat, perhatikan cara menulisnya ya.';
+  if(it.jenis==='PG'&&a&&huruf(a.jawaban).length>1) return 'Pilih satu jawaban saja ya.';
+  if(it.jenis==='PGK'&&r.skor===1) return 'Sudah ada yang benar. Coba lengkapi lagi ya.';
+  if(it.jenis==='ISIAN'&&r.skor===1) return 'Hampir tepat, perhatikan cara menulisnya ya.';
   return TEKS_SALAH;
 }
 /* Baris "jawaban yang tepat" + rujukan materi untuk dokumen siswa (hanya bila skor belum penuh) */
@@ -877,15 +873,14 @@ function blokUraian(it,a,sr){
     const idx=[...tampil].sort((x,y)=>x-y).slice(0,Math.max(10,ok.size));
     const TD='border:none;padding:0;'; const BA=bobotAktif(it); const bw=BA?bobotEfektif(it):[];
     const rk=BA?rincianKomponen(it,a||{}):null; const usaha=BA&&((a&&a.ada_usaha)!==false)&&(rk.m+rk.mt>0||(sr&&sr.skor>0)||(a&&jawabanAda(a)));
-    const nomor=i=>BA?i+2:i+1;
+    const nomor=i=>i+1;
     const baris=(c,n,t)=>`<tr><td style="${TD}vertical-align:top">${c}</td><td style="${TD}vertical-align:top">${n}</td><td style="${TD}vertical-align:top">${t}</td></tr>`;
-    const lebihSkor=(BA&&sr&&a&&a.salah_fakta&&Math.min(MAXS.URAIAN,1+rk.kom)>=2&&(rk.m+rk.mt>0))?1:0;
+    const lebihSkor=(BA&&sr&&a&&a.salah_fakta&&(rk.m+rk.mt)/rk.tot>=0.6&&(rk.m+rk.mt>0))?1:0;
     out.push(`<table cellspacing="0" cellpadding="0" style="width:100%;table-layout:fixed;border-collapse:collapse;border:none;margin:0"><tr><td style="${TD}width:13pt"></td><td style="${TD}width:21pt"></td><td style="${TD}"></td></tr><tr><td colspan="3" style="${TD}"><b>${BA?'Komponen jawaban':'Jawaban yang tepat'}</b></td></tr><tr><td colspan="3" style="${TD}"><i>(jawabanmu &#10003;)</i></td></tr>`
-      +(BA?baris(usaha?'&#10003;':'','(1)','Ada usaha menjawab &middot; 1 poin'):'')
-      +idx.map(i=>baris(ok.has(i+1)?'&#10003;':'',`(${nomor(i)})`,`${esc(P[i])}${BA?` &middot; ${fmtBobot(bw[i])} poin`:''}`)).join('')
+      +idx.map(i=>baris(ok.has(i+1)?'&#10003;':'',`(${nomor(i)})`,`${esc(P[i])}`)).join('')
       +(P.length>idx.length?`<tr><td colspan="3" style="${TD}">... dan ${P.length-idx.length} jawaban lain yang juga diterima.</td></tr>`:'')
-      +(BA&&rk.tamb>0?`<tr><td style="${TD}vertical-align:top">&#10003;</td><td colspan="2" style="${TD}vertical-align:top">+ ${rk.tamb} jawaban benar di luar kunci &middot; ${fmtBobot(Math.round(rk.mt*100)/100)} poin</td></tr>`+((a.tambahan_teks||[]).length?`<tr><td style="${TD}"></td><td colspan="2" style="${TD}vertical-align:top">${(a.tambahan_teks||[]).map(t=>'['+esc(t)+']').join(' ')}</td></tr>`:''):'')
-      +(lebihSkor?`<tr><td colspan="3" style="${TD}">&minus; 1 poin karena ada kesalahan isi jawaban</td></tr>`:'')
+      +(BA&&rk.tamb>0?`<tr><td style="${TD}vertical-align:top">&#10003;</td><td colspan="2" style="${TD}vertical-align:top">+ ${rk.tamb} jawaban benar di luar kunci</td></tr>`+((a.tambahan_teks||[]).length?`<tr><td style="${TD}"></td><td colspan="2" style="${TD}vertical-align:top">${(a.tambahan_teks||[]).map(t=>'['+esc(t)+']').join(' ')}</td></tr>`:''):'')
+      +(lebihSkor?`<tr><td colspan="3" style="${TD}">Skor turun satu tingkat karena ada kesalahan isi jawaban</td></tr>`:'')
       +'{{SP}}</table>');
   }
   if(it.jenis==='URAIAN'&&bentukUraian(it)==='narasi'&&(it.kalimat||'').trim()) out.push(`<b>Jawaban lengkap</b><br>${esc(it.kalimat.trim())}`);
@@ -960,7 +955,7 @@ function jawabanAda(a){ return ((String(a&&a.jawaban||'').match(/[\p{L}\p{N}]/gu
 function setNilai(it,a,val,ragu){
   if(it.jenis==='ISIAN'||it.jenis==='JODOH') a.penilaian=val.penilaian;
   else if((it.poin||[]).length){ a.poin_terpenuhi=val.poin.slice(); if(!a.residu_guru) a.residu=sanksiResidu(it)?(val.residu||0):0; if(!a.tambahan_guru){ a.tambahan=val.tambahan||0; a.tambahan_teks=(val.tambahan>0&&val.teks)?val.teks.slice():[]; if(a.tambahan>0) delete a.tambahan_lama; } a.ada_usaha=val.usaha||(parseInt(a.tambahan,10)||0)>0; a.salah_fakta=!!val.salah; }
-  else { a.skor_uraian=val.skor; a.sk6=true; a.ada_usaha=true; }
+  else { a.skor_uraian=val.skor; a.sk3=true; delete a.sk6; a.ada_usaha=true; }
   a.dinilai=true; a.nilai_ragu=!!ragu; a.catatan_nilai='';
   if(it.jenis==='URAIAN'&&(it.poin||[]).length&&!(a.poin_terpenuhi||[]).length&&!(parseInt(a.tambahan,10)>0)&&a.ada_usaha===false&&jawabanAda(a)){ a.ada_usaha=true; a.nilai_ragu=true; a.catatan_nilai='Claude menilai "tanpa usaha", tetapi siswa menulis jawaban, jadi diberi skor 1. Bila memang tidak ada usaha, hapus centang "Ada usaha menjawab".'; }
   if(residuAktif(it,a)&&!a.residu_guru){ a.nilai_ragu=true; a.catatan_nilai=(a.catatan_nilai?a.catatan_nilai+' ':'')+`Claude menghitung ${a.residu} butir jawaban yang salah atau tidak diminta, jadi skor dibatasi ${BATAS_RESIDU}. Mohon dicek jumlahnya.`; }
@@ -1056,7 +1051,7 @@ function promptNilai(m,i){
       h=`## Soal ${g.no} | URAIAN | ${bentukUraian(it)==='narasi'?(bobotAktif(it)?'jawaban berupa penjelasan; tandai SETIAP komponen yang sudah tertulis (skor dihitung aplikasi dari bobot komponen)':(jumlahDiminta(it)?`jawaban berupa penjelasan; dituntut ${jumlahDiminta(it)} unsur`:'jawaban berupa penjelasan; nilai kelengkapan dan ketepatan')):`soal meminta ${penyebutUraian(it)} hal (cukup ${penyebutUraian(it)} yang tepat untuk skor penuh)`} | ${bentukUraian(it)==='narasi'?(bobotAktif(it)?'komponen jawaban (bagian-bagian yang membentuk jawaban lengkap)':'unsur kunci (gagasan yang membentuk jawaban lengkap)'):'poin kunci (daftar jawaban yang diterima)'}: ${it.poin.map((p,k)=>`(${k+1}) ${p}`).join(' ')}`;
       const kw=it.poin.map((p,k)=>String((it.kata||[])[k]||'').trim()?`poin ${k+1}: ${String(it.kata[k]).trim()}`:'').filter(Boolean);
       if(kw.length) h+=`\nkata kunci yang lazim muncul (petunjuk, bukan syarat mutlak): ${kw.join(' ; ')}`;
-    } else h=`## Soal ${g.no} | URAIAN | tanpa poin kunci: beri skor isi 0 sampai 5 (5 = lengkap dan benar; 0 = isinya tidak benar sama sekali; poin usaha dihitung aplikasi, jangan ditambahkan)`;
+    } else h=`## Soal ${g.no} | URAIAN | tanpa poin kunci: beri skor 3 (jawaban lengkap dan benar), 2 (kurang lengkap), atau 1 (jawaban salah tetapi ada usaha menjawab)`;
     return h+'\n'+g.rows.map(c=>`${c} | ${E.kode[c].teks.replace(/\s*\n+\s*/g,' / ')}`).join('\n');
   }).join('\n\n');
   const adaIsian=grup.some(g=>g.jenis==='ISIAN'||g.jenis==='JODOH'), adaUr=grup.some(g=>g.jenis==='URAIAN');
@@ -1066,7 +1061,7 @@ function promptNilai(m,i){
   return `Kamu penilai asesmen MI (Madrasah Ibtidaiyah). Mata pelajaran: ${m.nama}. Di bawah ini jawaban ${adaIsian?'isian':''}${adaIsian&&adaUr?' dan ':''}${adaUr?'uraian':''} siswa yang sudah diketik ulang. Identitas siswa sengaja tidak disertakan. Nilai tiap jawaban terhadap kunci. Kerjakan semuanya sendiri tanpa bertanya.${E.paket.length>1?` (Paket ${i+1} dari ${E.paket.length}.)`:''}
 
 ATURAN
-${adaIsian?'- ISIAN dan MENJODOHKAN: "tepat" bila sama atau semakna dengan kunci atau alternatif; "typo" bila isinya benar tetapi ada salah tulis kecil; "salah" bila keliru.\n':''}${adaUr?'- URAIAN: tulis nomor poin kunci yang terpenuhi, dipisah koma (misal 1,3). Poin terpenuhi bila gagasan intinya tertulis, walau kata-katanya berbeda, atau bila jawaban siswa dapat dikaitkan dan disimpulkan langsung dengan poin itu (tulis nomor poin yang berkaitan). Tulis "0" bila tidak ada poin terpenuhi tetapi jawaban siswa ada isinya, termasuk jawaban yang salah atau tidak sesuai soal (siswa tetap dianggap berusaha). Tulis "x" hanya bila jawaban kosong, hanya tanda "-", atau coretan tanpa isi; jangan tulis "x" untuk jawaban yang berisi tulisan. Untuk soal tanpa poin kunci, tulis skor 0 sampai 5. Bila siswa menyebut hal yang benar dan sesuai konteks soal tetapi tidak ada di poin kunci, tambahkan +1 untuk tiap hal itu (misal 1,3,+1), dan tulis hal itu dengan kata-kata singkat di dalam kurung siku tepat setelah +1 (misal 1,3,+1 [kaki lecet]); untuk dua hal tulis +1 [hal pertama] +1 [hal kedua]. Lakukan ini hanya bila hal itu tidak dapat dikaitkan dengan poin kunci mana pun. Jangan menghitung jawaban yang sama dua kali. Untuk soal berjenis "jawaban berupa penjelasan", tambahkan tanda ! di belakang (misal 1,3!) hanya bila jawaban memuat kesalahan fakta yang jelas bertentangan dengan kunci atau materi; ketidaklengkapan bukan kesalahan fakta.\n':''}- Murah hati tetapi proporsional untuk anak MI. Jangan menghukum salah ejaan atau tulisan kurang rapi.
+${adaIsian?'- ISIAN dan MENJODOHKAN: "tepat" bila sama atau semakna dengan kunci atau alternatif; "typo" bila isinya benar tetapi ada salah tulis kecil; "salah" bila keliru.\n':''}${adaUr?'- URAIAN: tulis nomor poin kunci yang terpenuhi, dipisah koma (misal 1,3). Poin terpenuhi bila gagasan intinya tertulis, walau kata-katanya berbeda, atau bila jawaban siswa dapat dikaitkan dan disimpulkan langsung dengan poin itu (tulis nomor poin yang berkaitan). Tulis "0" bila tidak ada poin terpenuhi tetapi jawaban siswa ada isinya, termasuk jawaban yang salah atau tidak sesuai soal (siswa tetap dianggap berusaha). Tulis "x" hanya bila jawaban kosong, hanya tanda "-", atau coretan tanpa isi; jangan tulis "x" untuk jawaban yang berisi tulisan. Untuk soal tanpa poin kunci, tulis skor 3 (lengkap dan benar), 2 (kurang lengkap), atau 1 (salah tetapi ada usaha). Bila siswa menyebut hal yang benar dan sesuai konteks soal tetapi tidak ada di poin kunci, tambahkan +1 untuk tiap hal itu (misal 1,3,+1), dan tulis hal itu dengan kata-kata singkat di dalam kurung siku tepat setelah +1 (misal 1,3,+1 [kaki lecet]); untuk dua hal tulis +1 [hal pertama] +1 [hal kedua]. Lakukan ini hanya bila hal itu tidak dapat dikaitkan dengan poin kunci mana pun. Jangan menghitung jawaban yang sama dua kali. Untuk soal berjenis "jawaban berupa penjelasan", tambahkan tanda ! di belakang (misal 1,3!) hanya bila jawaban memuat kesalahan fakta yang jelas bertentangan dengan kunci atau materi; ketidaklengkapan bukan kesalahan fakta.\n':''}- Murah hati tetapi proporsional untuk anak MI. Jangan menghukum salah ejaan atau tulisan kurang rapi.
 ${m.kunci.some(sanksiResidu)?'- RESIDU (khusus soal URAIAN yang meminta daftar hal): hitung jumlah butir pada jawaban siswa yang SALAH atau TIDAK diminta soal. Tulis di belakang nomor poin dengan huruf r dan angkanya, misal 1,8 r3 berarti poin 1 dan 8 terpenuhi dan ada 3 butir salah. Tulis r hanya bila ada residu. Butir yang benar tetapi tidak ada di kunci bukan residu (itu +1). Jawaban yang hanya kurang lengkap bukan residu. Tiap butir salah dihitung satu kali; hitung dengan teliti.\n':""}- KONSISTENSI: jawaban yang isinya sama harus mendapat penilaian yang sama. Pakai hanya kunci, poin, dan kata kunci di bawah sebagai tolok ukur; jangan menambah standar sendiri dan jangan menebak maksud yang tidak tertulis. Bila ragu antara dua penilaian, pilih yang lebih tinggi lalu tambahkan tanda ? di belakangnya.
 - Bila dokumen materi pelajaran dilampirkan, pakai sebagai acuan makna jawaban yang dapat diterima.
 
@@ -1100,7 +1095,7 @@ function bacaNilai(m,text){
       else if(v==='0'||(!v&&(tamb||res))) val={poin:[],usaha:true,tambahan:tamb,salah:sal,residu:res};
       else { const nums=[...new Set((v.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=P))].sort((x,y)=>x-y); if(nums.length) val={poin:nums,usaha:true,tambahan:tamb,salah:sal,residu:res}; }
       if(val&&val.tambahan>0&&teksT.length) val.teks=teksT.slice(0,10);
-    } else { const n=parseFloat(v.replace(',','.')); if(Number.isFinite(n)) val={skor:Math.max(0,Math.min(5,Math.round(n)))}; }
+    } else { const n=parseFloat(v.replace(',','.')); if(Number.isFinite(n)) val={skor:Math.max(0,Math.min(3,Math.round(n)))}; }
     if(!val){ tdk++; return; }
     seen.add(code); if(rg) ragu++;
     e.sids.forEach(sid=>{
@@ -1167,14 +1162,14 @@ MENGENALI SISWA
 
 ATURAN TULIS ULANG
 - CORETAN (berlaku untuk semua jenis soal): tulisan yang dicoret (digaris, dicoret-coret, atau ditimpa) dianggap TIDAK ADA: jangan disalin, jangan dibaca, dan jangan disebut di catatan. Tanda silang pada pilihan yang dicoret atau ditimpa berarti pilihan itu dibatalkan, jadi jangan dimasukkan ke jawaban. Bila ada pengganti yang tidak dicoret, pakai yang tidak dicoret itu. Bila seluruh jawaban dicoret dan tidak ada pengganti, tulis "-". Bila kamu ragu apakah suatu goresan itu coretan (misal garis bawah, lingkaran, atau tinta tebal), jangan menebak: ikuti aturan tanda "??" di bawah.
-- TANDA PILIHAN (aturan baku, tanpa pengecualian; berlaku untuk PG, PGK, dan Benar-Salah/Tepat-Tidak Tepat saat siswa MENANDAI pilihan, kotak, atau kolom yang sudah tercetak atau tertulis): satu-satunya tanda yang berarti DIPILIH adalah tanda silang "X" yang terdiri dari TEPAT DUA garis lurus yang saling berpotongan. Bentuk lain BUKAN pilihan dan tidak boleh dihitung, apa pun bentuknya: centang (✓), lingkaran, garis bawah, titik, garis tunggal, tanda sama dengan yang disilang (4 garis), silang bergaris tiga atau lebih, goresan kusut atau coretan sembarang. Tafsirkan seketat itu: ragu antara silang dua garis dan bentuk lain berarti BUKAN pilihan. Bila ada tanda bukan silang pada suatu pilihan, jangan masukkan pilihan itu ke jawaban, tetapi tambahkan " ?? " dan catatan singkat di baris soalnya (misal "?? ada tanda bukan silang di B") supaya guru bisa memeriksa. Bila soal tidak punya satu pun silang dua garis, tulis "-" (ditambah catatan itu bila ada tanda lain). Bila siswa menuliskan HURUF jawaban di kolom jawaban (bukan menandai pilihan), huruf yang ditulis itu tetap dibaca sebagai jawaban.
-- PG: satu huruf pilihan. Bila ada yang dicoret lalu diganti, ambil pilihan terakhir yang tidak dicoret. Bila siswa menandai dua pilihan atau lebih tanpa mencoret, tulis semuanya dipisah koma (misal "B,C"); jangan memilihkan.
-- PGK: huruf dipisah koma dan berurutan abjad, misal "A,C". Huruf yang tanda silangnya dicoret tidak ikut ditulis. Bila pilihan berupa kotak tanpa huruf, beri huruf A, B, C, ... menurut urutan dari atas ke bawah. Kotak dipilih hanya bila berisi silang dua garis (lihat TANDA PILIHAN); kotak kosong atau berisi tanda lain berarti tidak dipilih.${m.kunci.some(k=>k.bs)?`
-- BENAR-SALAH atau TEPAT-TIDAK TEPAT (soal bertanda (Benar/Salah) atau (Tepat/Tidak Tepat) pada daftar): tiap pernyataan satu soal, urut dari atas ke bawah pada tabel. Tulis "B" bila silang dua garis ada di kolom Benar/Tepat, "S" bila di kolom Salah/Tidak Tepat. Bila kedua kolom berisi silang dua garis tanpa coretan, tulis "B,S ?? kedua kolom ditandai". Tanda yang dicoret atau bukan silang dua garis dianggap bukan pilihan. Tidak ada silang dua garis: "-".`:''}
+- TANDA PILIHAN (berlaku untuk PG, PGK, dan Benar-Salah/Tepat-Tidak Tepat saat siswa MENANDAI pilihan, kotak, atau kolom yang sudah tercetak atau tertulis): JANGAN memutuskan sendiri apakah suatu tanda itu pilihan. Laporkan BENTUK tanda pada setiap pilihan yang ada tandanya dengan format HURUF:KODE, dipisah koma, misal "1 = B:X, C:K". Aplikasi yang memutuskan pilihannya. KODE bentuk: X = silang dari TEPAT DUA garis lurus yang berpotongan dan jelas; X? = mirip silang tetapi kamu ragu (mungkin lebih dari dua garis); X3 = silang dengan tiga garis atau lebih; =X = tanda sama dengan yang disilang (empat garis); V = centang; O = lingkaran; K = goresan kusut atau coretan sembarang; ? = ada tanda tetapi bentuknya tidak jelas. Hitung garisnya dengan teliti untuk membedakan X dan X3. Pilihan yang tidak bertanda tidak ditulis. Tidak ada satu pun tanda pada soal itu: tulis "-". Tanda yang dicoret atau ditimpa dianggap tidak ada: jangan ditulis. Bila siswa MENULIS huruf jawaban di kolom jawaban (bukan menandai pilihan), tulis hurufnya biasa tanpa kode (misal "1 = B").
+- PG: satu huruf pilihan. Bila ada yang dicoret lalu diganti, ambil pilihan terakhir yang tidak dicoret. Bila beberapa pilihan bertanda dan tidak dicoret, tulis semuanya (misal "B:X, C:X"); jangan memilihkan.
+- PGK: tulis tiap pilihan bertanda dengan format HURUF:KODE, berurutan abjad, misal "A:X, C:X". Pilihan yang tandanya dicoret tidak ikut ditulis. Bila pilihan berupa kotak tanpa huruf, beri huruf A, B, C, ... menurut urutan dari atas ke bawah. Kotak kosong tidak ditulis; kotak bertanda ditulis dengan kode bentuknya (lihat TANDA PILIHAN).${m.kunci.some(k=>k.bs)?`
+- BENAR-SALAH atau TEPAT-TIDAK TEPAT (soal bertanda (Benar/Salah) atau (Tepat/Tidak Tepat) pada daftar): tiap pernyataan satu soal, urut dari atas ke bawah pada tabel. Tulis "B:kode" untuk tanda di kolom Benar/Tepat dan "S:kode" untuk tanda di kolom Salah/Tidak Tepat, misal "S:X" atau "B:X, S:K". Tanda yang dicoret dianggap tidak ada. Kolom kosong semua: "-".`:''}
 - JODOH: jawaban yang ditulis siswa untuk pasangan itu.
 - ISIAN dan URAIAN: salin persis seperti tertulis (kecuali bagian yang dicoret, yang dilewati), termasuk salah ejaan dan tulisan Arab. Satu jawaban satu baris; bila siswa pindah baris, gantilah dengan " / ".
 - Tidak dijawab: tulis "-". Sama sekali tidak terbaca: tulis "!!".
-- Bila ada dua tafsir bacaan yang sama masuk akal: tulis tafsir yang paling mungkin, lalu " ?? " dan catatan singkat (misal "terbaca B, mungkin D"). Tanda ini hanya untuk dua hal itu dan untuk tanda bukan silang pada pilihan; jangan memakai untuk hal lain.
+- Bila ada dua tafsir bacaan yang sama masuk akal: tulis tafsir yang paling mungkin, lalu " ?? " dan catatan singkat (misal "terbaca B, mungkin D"). Tanda ini hanya untuk dua hal itu; jangan memakai untuk hal lain.
 - Tulis SEMUA nomor soal pada daftar untuk setiap siswa, urut seperti daftar, termasuk yang kosong.
 
 FORMAT KELUARAN
@@ -1433,6 +1428,21 @@ function cocokkanBatch(m,arr,kelas){
   items.forEach(x=>{ if(x.sid&&hitung2[x.sid]>1){ x.sid=''; x.dasar=''; x.catatan='nomor absen sama dengan lembar lain di batch ini'; } });
   return items;
 }
+/* Tanda pilihan: Claude melaporkan BENTUK tanda (HURUF:KODE); hanya kode X (silang dua garis jelas) yang dihitung sebagai pilihan. */
+const BENTUK_TANDA={'X3':'silang tiga garis atau lebih','=X':'tanda sama dengan yang disilang','V':'centang','O':'lingkaran','K':'goresan kusut'};
+function daftarHuruf(a){ return a.length<=1?a.join(''):(a.length===2?a.join(' dan '):a.slice(0,-1).join(', ')+', dan '+a[a.length-1]); }
+function bacaTanda(raw){
+  const t=String(raw==null?'':raw); const re=/(^|[\s,;])([A-Za-z])\s*:\s*(X\?|X3|=X|X|V|O|K|\?)(?=$|[\s,;])/gi;
+  const pilih=[], ragu=[], lain=[]; let ada=false, mm;
+  while((mm=re.exec(t))){ ada=true; const h=mm[2].toUpperCase(), k=mm[3].toUpperCase(); if(k==='X'){ if(!pilih.includes(h)) pilih.push(h); } else if(k==='X?'||k==='?'){ if(!ragu.includes(h)) ragu.push(h); } else lain.push({h,k}); }
+  if(!ada) return null;
+  const sisa=t.replace(re,' ').split(/[\s,;]+/).map(z=>z.trim().toUpperCase()).filter(z=>/^[A-Z]$/.test(z)); sisa.forEach(h=>{ if(!pilih.includes(h)) pilih.push(h); });
+  pilih.sort(); let note='';
+  if(!pilih.length&&ragu.length) note=`Silang di pilihan ${daftarHuruf(ragu)} meragukan (mungkin lebih dari dua garis), jadi tidak dihitung. Mohon periksa fotonya. Soal ini dianggap tidak dijawab.`;
+  else if(ragu.length) note=`Silang di pilihan ${daftarHuruf(ragu)} meragukan dan tidak dihitung. Yang dihitung: ${pilih.join(', ')}.`;
+  else if(!pilih.length&&lain.length){ const g={}; lain.forEach(x=>{ (g[x.k]=g[x.k]||[]).push(x.h); }); note='Tidak ada silang dua garis. Hanya ada tanda berbentuk '+Object.keys(g).map(k=>`${BENTUK_TANDA[k]} di pilihan ${daftarHuruf(g[k])}`).join(' dan ')+', jadi dianggap tidak dijawab.'; }
+  return {jawaban:pilih.join(','),note};
+}
 function normalJawaban(m,x){
   const j={}; let tdkDikenal=0, ragu=0, tt=0;
   const byNo=new Map();
@@ -1445,8 +1455,10 @@ function normalJawaban(m,x){
     if(status==='tt') status='tidak_terbaca';
     if(!['ok','ragu','tidak_terbaca'].includes(status)) status='ok';
     if(status==='ragu') ragu++; if(status==='tidak_terbaca') tt++;
+    let cb=String(a.catatan_baca||'');
+    if(it.jenis==='PG'||it.jenis==='PGK'){ const tn=bacaTanda(jw); if(tn){ jw=tn.jawaban; if(tn.note){ cb=cb?tn.note+' '+cb:tn.note; if(status==='ok'){ status='ragu'; ragu++; } } } }
     j[it.no]={
-      no:it.no, jawaban:String(jw==null?'':jw).trim(), status, catatan_baca:String(a.catatan_baca||''),
+      no:it.no, jawaban:String(jw==null?'':jw).trim(), status, catatan_baca:cb,
       penilaian:['tepat','typo','salah'].includes(String(a.penilaian||'').toLowerCase())?String(a.penilaian).toLowerCase():'',
       poin_terpenuhi:Array.isArray(a.poin_terpenuhi)?a.poin_terpenuhi.map(Number).filter(Number.isFinite):[],
       ada_usaha:a.ada_usaha!==false, skor_uraian:a.skor!=null?a.skor:undefined,
@@ -1616,9 +1628,9 @@ function ringkasKunci(m){
 }
 /* ============ Dokumen siswa, rekap, arsip ============ */
 function labelSkor(it,r){
-  if(isPoster(it)) return `${r.skor}/${r.max} (${sebutanPoster(r)})`;
-  if(it.jenis==='URAIAN') return `${r.skor}/${r.max} (${SEBUTAN_URAIAN[idxUr(r.skor)]})`;
-  return `${r.skor}/${r.max}`;
+  if(isPoster(it)) return `${fmtSkor(r.skor)}/${r.max} (${sebutanPoster(r)})`;
+  if(it.jenis==='URAIAN') return `${fmtSkor(r.skor)}/${r.max} (${SEBUTAN_URAIAN[idxUr(r.skor)]})`;
+  return `${fmtSkor(r.skor)}/${r.max}`;
 }
 const DOC_CSS='.sd{font-family:Calibri,Arial,"Noto Naskh Arabic","Traditional Arabic",sans-serif;font-size:11pt;color:#000}.sd h1{font-size:16pt;margin:0 0 4pt}.sd h3{font-size:12pt;margin:10pt 0 4pt}.sd table{border-collapse:collapse;width:100%;margin:6pt 0;font-size:10pt;line-height:1.15}.sd td,.sd th{border:1px solid #000;padding:2.5pt 5pt;vertical-align:top;overflow-wrap:anywhere}.sd td,.sd th{color:#000}.sd th{font-size:11pt;padding:5pt 5pt;background:#e8e8e8;text-align:center;vertical-align:middle;font-weight:bold}.sd .nilai{font-size:26pt;font-weight:bold;color:#000}.sd .box{border:1px solid #000;padding:8pt;background:#f0f0f0}';
 function barisPosterDok(it,a){
@@ -1629,7 +1641,7 @@ function barisPosterDok(it,a){
   else jw=ada?'<i>(foto poster belum dilampirkan)</i>':'<i>(tidak dijawab)</i>';
   const TD='border:none;padding:0;';
   const tab=ada&&K.length?`<table cellspacing="0" cellpadding="0" style="width:100%;table-layout:fixed;border-collapse:collapse;border:none;margin:0"><tr><td style="${TD}"></td><td style="${TD}width:30pt"></td></tr><tr><td colspan="2" style="${TD}"><b>Penilaian poster</b></td></tr>${K.map((k,i)=>`<tr><td style="${TD}vertical-align:top">${esc(k.nama)}${k.tipe==='teks'?' (teks)':''}</td><td style="${TD}vertical-align:top;text-align:right">${v[i]}/${Number(k.maks)||0}</td></tr>`).join('')}</table>`:'';
-  return `<tr class="u"><td style="text-align:center;vertical-align:top">${esc(it.no)}</td><td>Poster</td><td>${jw}</td><td style="text-align:center;vertical-align:top;overflow-wrap:normal"><b>${sr.skor}/${sr.max}</b></td><td><p style="margin:0${tab?' 0 8pt':''}">${esc(tg)}</p>${tab}</td></tr>`;
+  return `<tr class="u"><td style="text-align:center;vertical-align:top">${esc(it.no)}</td><td>Poster</td><td>${jw}</td><td style="text-align:center;vertical-align:top;overflow-wrap:normal"><b>${fmtSkor(sr.skor)}/${sr.max}</b></td><td><p style="margin:0${tab?' 0 8pt':''}">${esc(tg)}</p>${tab}</td></tr>`;
 }
 function docBody(m,s){
   const h=m.hasil[s.id], r=hitung(m,s.id);
@@ -1640,14 +1652,14 @@ function docBody(m,s){
     let jw=a&&a.jawaban?esc(it.bs?tampilBS(it,a.jawaban):a.jawaban):(sr.sementara?'':(a&&a.status==='tidak_terbaca'?'<i>(tulisan tidak terbaca)</i>':'<i>(tidak dijawab)</i>'));
     if(a&&a.status&&a.status!=='ok'&&!a.dicek) jw+=(jw?' ':'')+'<i style="color:#000">'+(a.jawaban?'(tulisan kurang jelas, menunggu dicek guru)':'(tulisan tidak terbaca, menunggu dicek guru)')+'</i>';
     const ket=keteranganUraian(it);
-    const skorSel=`<b>${sr.skor}/${sr.max}</b>`;
+    const skorSel=`<b>${fmtSkor(sr.skor)}/${sr.max}</b>`;
     return `<tr class="u"><td style="text-align:center;vertical-align:top">${esc(it.no)}</td><td>${jenisDokItem(it)}</td><td dir="auto">${jw}</td><td style="text-align:center;vertical-align:top;overflow-wrap:normal">${skorSel}</td><td>${it.jenis==='URAIAN'?(()=>{ const bl=[]; bl.push(esc(tg||((a&&a.status&&a.status!=='ok')?TEKS_TULISAN:TANGGAPAN_URAIAN[idxUr(sr.skor)])||'')); if(ket) bl.push(esc(ket)); if(residuAktif(it,a)) bl.push('Ada jawabanmu yang tidak tepat atau tidak diminta soal, jadi skor soal ini dibatasi. Tulis hanya yang kamu yakin benar ya.'); blokUraian(it,a,sr).forEach(x=>bl.push(x)); return bl.map((x,k)=>x.startsWith('<table')?x.replace('{{SP}}',k<bl.length-1?'<tr><td colspan="3" style="border:none;padding:0;height:8pt;font-size:2pt;line-height:2pt">&nbsp;</td></tr>':''):`<p style="margin:0${k<bl.length-1?' 0 8pt':''}">${x}</p>`).join(''); })():esc(tg)+jawabanTepatHTML(it,a,sr)}</td></tr>`;
   }).join('');
-  const sub=JENIS_URUT.filter(j=>r.per[j].n).map(j=>`<tr class="u"><td>${esc(JENIS[j])}</td><td>${r.per[j].skor} dari ${r.per[j].max}</td></tr>`).join('');
+  const sub=JENIS_URUT.filter(j=>r.per[j].n).map(j=>`<tr class="u"><td>${esc(JENIS[j])}</td><td>${fmtSkor(r.per[j].skor)} dari ${r.per[j].max}</td></tr>`).join('');
   return `<div class="sd">
 <table class="lay" style="border:none;width:100%;margin:0 0 6pt;border-collapse:collapse"><tr class="u"><td style="border:none;padding:0;vertical-align:top"><h1>Hasil Asesmen: ${esc(m.nama)}</h1>
-<p style="margin:0 0 8pt">${esc(S.agenda?S.agenda.nama:'')}<br>Nama: <b>${esc(s.nama)}</b>${s.kelas?` &nbsp; Kelas: <b>${esc(s.kelas)}</b>`:''}${s.absen?` &nbsp; No. absen: <b>${esc(s.absen)}</b>`:''}</p>
-<p style="margin:0">Nilai akhir<br><span class="nilai">${r.nilai}</span> &nbsp; <span>(skor ${r.tot} dari ${r.max})</span></p></td><td style="border:1px solid #000;padding:0;vertical-align:top;width:${ukuranKotak().cm}cm">${kotakParafHTML()}</td></tr></table>
+<p style="margin:0 0 8pt">${esc(S.agenda?S.agenda.nama:'')}${S.agenda&&S.agenda.sekolah?`<br><b>${esc(String(S.agenda.sekolah).toUpperCase())}</b><br>&nbsp;`:''}<br>Nama: <b>${esc(s.nama)}</b>${s.kelas?` &nbsp; Kelas: <b>${esc(s.kelas)}</b>`:''}${s.absen?` &nbsp; No. absen: <b>${esc(s.absen)}</b>`:''}</p>
+<p style="margin:0">Nilai akhir<br><span class="nilai">${r.nilai}</span> &nbsp; <span>(skor ${fmtSkor(r.tot)} dari ${r.max})</span></p></td><td style="border:1px solid #000;padding:0;vertical-align:top;width:${ukuranKotak().cm}cm">${kotakParafHTML()}</td></tr></table>
 <table><thead><tr class="u" style="mso-yfti-irow:0;mso-yfti-firstrow:yes"><th>Kelompok soal</th><th>Skor</th></tr></thead><tbody>${sub}</tbody></table>
 <h3 class="u">Jawaban, skor, dan tanggapan</h3>
 <table style="table-layout:fixed;width:100%"><thead><tr class="u" style="mso-yfti-irow:0;mso-yfti-firstrow:yes"><th style="width:6%">No</th><th style="width:14%">Jenis</th><th style="width:24%">Jawabanmu</th><th style="width:7%">Skor</th><th style="width:49%">Tanggapan</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1954,7 +1966,7 @@ function peringatanAbsen(){
 }
 function viewBeranda(){
   const sis=urutSiswa(); const sec=ui.sec||1;
-  const cAg=`<div class="card"><h2>Agenda asesmen</h2><div class="row"><input data-on="agenda-nama" value="${esc(S.agenda.nama)}" style="flex:1;min-width:240px"></div></div>`;
+  const cAg=`<div class="card"><h2>Agenda asesmen</h2><div class="row"><input data-on="agenda-nama" value="${esc(S.agenda.nama)}" style="flex:1;min-width:240px"></div><div class="row" style="margin-top:8px"><input data-on="agenda-sekolah" value="${esc(S.agenda.sekolah||'')}" placeholder="Nama sekolah (tampil di kop dokumen siswa, huruf kapital)" style="flex:1;min-width:240px"></div></div>`;
   const cSis=`<div class="card"><h2>Daftar siswa (${sis.length})</h2>
     <p class="muted">Siswa dikenali dari <b>kelas + nomor absen</b> yang tertulis di lembar jawab. Impor dari Excel (kolom: Nama, Kelas, No. Absen) atau ketik manual.</p>${peringatanAbsen()}
     <div class="row"><button class="btn" data-act="impor-excel">Impor dari Excel</button><button class="btn ghost" data-act="contoh-excel">Unduh contoh Excel</button>
@@ -2137,7 +2149,7 @@ function stepHasil(m){
   <div class="row" style="margin-bottom:8px"><button class="btn ghost small" data-act="final-semua" data-v="1">Kunci semua hasil</button><button class="btn ghost small" data-act="final-semua" data-v="0">Buka semua kunci</button><span class="muted">Hasil terkunci tidak berubah oleh tempel ulang.</span></div>
   ${(m.uji&&m.uji.length)?`<details><summary>Riwayat uji konsistensi (${m.uji.length})</summary><table><tr><th>Waktu</th><th>Tahap</th><th>Siswa</th><th>Sama</th><th>%</th></tr>${m.uji.slice(-8).reverse().map(u=>`<tr><td>${esc(new Date(u.t).toLocaleString('id-ID'))}</td><td>${u.tahap}</td><td>${u.siswa}</td><td>${u.sama}/${u.total}</td><td>${Math.round(u.sama/u.total*100)}%</td></tr>`).join('')}</table></details>`:''}
   <div class="scroll"><table><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Skor</th><th>Nilai</th><th>Status</th><th></th><th style="text-align:right">No</th></tr>
-  ${list.map(s=>{const r=hitung(m,s.id); return `<tr class="${r&&r.flags?'flag':''}"><td>${esc(absen2(s)||'-')}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${r?`${r.tot}/${r.max}`:'-'}</td><td>${r?`<b>${r.nilai}</b>`:'-'}</td><td>${!r?'<span class="badge bad">Belum</span>':[r.flags?`<span class="badge warn">${r.flags} perlu dicek</span>`:'',r.belum?`<span class="badge warn">${r.belum} menunggu tahap B</span>`:'',m.hasil[s.id].final?'<span class="badge">terkunci</span>':'',(!r.flags&&!r.belum&&!m.hasil[s.id].final)?'<span class="badge">Selesai</span>':''].join(' ')}</td><td style="width:1%;white-space:nowrap;text-align:right;padding-right:6px">${r?`<button class="btn small" data-act="buka-siswa" data-id="${s.id}">Tinjau</button> <button class="btn ghost small" data-act="unduh-pdf-siswa" data-id="${s.id}">PDF</button>`:''}</td><td style="width:1%;text-align:right">${esc(absen2(s)||'-')}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">Tidak ada data.</td></tr>'}
+  ${list.map(s=>{const r=hitung(m,s.id); return `<tr class="${r&&r.flags?'flag':''}"><td>${esc(absen2(s)||'-')}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${r?`${fmtSkor(r.tot)}/${r.max}`:'-'}</td><td>${r?`<b>${r.nilai}</b>`:'-'}</td><td>${!r?'<span class="badge bad">Belum</span>':[r.flags?`<span class="badge warn">${r.flags} perlu dicek</span>`:'',r.belum?`<span class="badge warn">${r.belum} menunggu tahap B</span>`:'',m.hasil[s.id].final?'<span class="badge">terkunci</span>':'',(!r.flags&&!r.belum&&!m.hasil[s.id].final)?'<span class="badge">Selesai</span>':''].join(' ')}</td><td style="width:1%;white-space:nowrap;text-align:right;padding-right:6px">${r?`<button class="btn small" data-act="buka-siswa" data-id="${s.id}">Tinjau</button> <button class="btn ghost small" data-act="unduh-pdf-siswa" data-id="${s.id}">PDF</button>`:''}</td><td style="width:1%;text-align:right">${esc(absen2(s)||'-')}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">Tidak ada data.</td></tr>'}
   </table></div></div>`;
 }
 function itemPosterHTML(m,it,i,a,r){
@@ -2187,7 +2199,7 @@ function stepDetail(m){
 function refreshDetail(){
   const m=getMapel(), s=getSiswa(ui.siswaId); if(!m||!s||!m.hasil[s.id]) return;
   const h=m.hasil[s.id], r=hitung(m,s.id);
-  $('#d-nilai').textContent=r.nilai; $('#d-skor').textContent=`${r.tot} / ${r.max}`;
+  $('#d-nilai').textContent=r.nilai; $('#d-skor').textContent=`${fmtSkor(r.tot)} / ${r.max}`;
   $('#d-flag').innerHTML=r.flags?`<span class="badge warn">${r.flags} jawaban perlu dicek</span>`:'';
   m.kunci.forEach((it,i)=>{
     const a=h.j[it.no]; const sr=skorItem(it,a); const el=$('#sk-'+i); if(el) el.textContent=labelSkor(it,sr);
@@ -2282,11 +2294,11 @@ function viewPanduan(){
   <li><b>Unduh</b>: di dokumen siswa, soal yang belum bernilai penuh memuat <b>Jawaban yang tepat</b> (untuk uraian non-pointer berbobot judulnya <b>Komponen jawaban</b>, baris pertama selalu <b>(1) Ada usaha menjawab · 1 poin</b>, komponen bernomor mulai (2), tiap komponen disertai bobot poinnya, lalu <b>Jawaban lengkap</b> (kalimat contoh jawaban bernilai maksimal, bila diisi di langkah Kunci; tidak memengaruhi nilai), dan jawaban benar di luar kunci tampil sebagai baris tersendiri, disusul isinya dalam kurung siku bila Claude atau guru mengisinya; untuk uraian: keterangan jumlah yang diminta di baris paling atas, dan poin kunci selalu ditampilkan, maksimal 10 poin, termasuk saat skor penuh; tanda ✓ untuk poin yang sudah ditulis, tanpa tanda untuk jawaban lain yang bisa dipilih) dan <b>Cek di materi</b> bila rujukan diisi, agar siswa bisa mengoreksi diri. Dokumen siswa tanpa peringkat; rekap Excel memuat peringkat.</li></ol></div>
   <div class="card"><h2>Aturan skor</h2><table>
   <tr><th>Jenis</th><th>Skor</th></tr>
-  <tr><td>Pilihan ganda</td><td>Benar 3; memilih lebih dari satu dan salah satunya benar 2; salah 1; kosong 0</td></tr>
-  <tr><td>PG kompleks</td><td>Persis kunci 3; pilihan benar lebih banyak daripada pilihan salah 2; ada jawaban tetapi benar sama atau lebih sedikit daripada salah 1; kosong 0</td></tr>
-  <tr><td>Menjodohkan</td><td>Per pasangan. Siswa boleh menulis opsi saja, jawaban saja, atau keduanya; yang tepat 3. Bila menulis opsi dan jawaban tetapi hanya salah satu yang tepat (tidak singkron) 2. Salah semua 1, kosong 0.</td></tr>
-  <tr><td>Isian singkat</td><td>Tepat atau semakna 3, typo 2, salah 1, kosong 0</td></tr>
-  <tr><td>Uraian</td><td>0 sampai 6. Skor = 1 poin usaha (berdiri sendiri; siswa yang menulis jawaban mendapat 1, yang kosong 0) + 0 sampai 5 poin isi. Soal pointer: poin isi = 5 x jawaban tepat / yang dituntut, dibulatkan (contoh kunci 6 butir: 6 tepat = 6; 5 tepat = 5; 4 tepat = 4; hanya ada usaha = 1). Yang dituntut = jumlah yang diminta soal (N); bila N kosong, semua poin kunci dituntut. Isi N untuk soal seperti "sebutkan 3 contoh". Soal pointer yang jawabannya memuat butir salah atau tidak diminta (residu) dibatasi skor 3 dari 6; saklarnya per soal di langkah 4 dan jumlah residu bisa diubah di Tinjau. Soal non-pointer (penjelasan) dipecah menjadi 2 sampai 5 komponen jawaban yang masing-masing punya bobot (jumlah bobot 5, dibagi menurut keluasan komponen; bobot bisa diedit di langkah Kunci). Skor = 1 poin usaha + jumlah bobot komponen yang terpenuhi, maksimal 6; kesalahan fakta mengurangi 1 poin. Kunci berbobot lama (jumlah 4) otomatis diskalakan ke 5. Kunci non-pointer lama yang belum diberi bobot tetap memakai aturan lama (sekitar 80% unsur lengkap = isi penuh) sampai Anda menekan <b>Bagi rata</b> atau membuat kunci ulang. Jawaban benar di luar kunci ikut dihitung (ditandai untuk dicek): tiap hal bernilai sebesar bobot komponen terkecil di kunci itu, dan nilainya tertulis di dokumen siswa.</td></tr></table>
+  <tr><td>Pilihan ganda</td><td>Benar 1; salah 0 (termasuk memilih lebih dari satu); tidak dijawab 0. Pilihan hanya dianggap bila ditandai silang dari tepat dua garis; centang, lingkaran, tanda lain, atau silang yang meragukan tidak dihitung. Tanda bukan silang dan silang yang meragukan diberi catatan di Tinjau sesuai aturannya.</td></tr>
+  <tr><td>PG kompleks</td><td>Persis kunci 2; ada pilihan yang benar tetapi belum persis kunci 1; salah semua atau tidak dijawab 0</td></tr>
+  <tr><td>Menjodohkan</td><td>Per pasangan. Siswa boleh menulis opsi saja, jawaban saja, atau keduanya; tepat 1; salah (termasuk opsi dan jawaban yang tidak singkron) 0; tidak dijawab 0.</td></tr>
+  <tr><td>Isian singkat</td><td>Tepat atau semakna 2; salah ketik atau sebagian benar 1; salah total 0; tidak dijawab 0</td></tr>
+  <tr><td>Uraian</td><td>Lengkap 3; kurang lengkap 2; jawaban salah (ada usaha menjawab) 1; tidak dijawab 0. Soal pointer: lengkap bila jumlah butir tepat mencapai yang dituntut, kurang lengkap bila ada butir tepat tetapi belum mencapai itu, salah bila tidak ada yang tepat. Yang dituntut = jumlah yang diminta soal (N); bila N kosong, semua poin kunci dituntut. Isi N untuk soal seperti "sebutkan 3 contoh". Soal pointer yang jawabannya memuat butir salah atau tidak diminta (residu) dibatasi skor 2 dari 3; saklarnya per soal di langkah 4 dan jumlah residu bisa diubah di Tinjau. Soal non-pointer (penjelasan) dipecah menjadi 2 sampai 5 komponen jawaban yang masing-masing punya bobot (jumlah bobot 5; bobot bisa diedit di langkah Kunci): lengkap bila komponen terpenuhi mencapai sekitar 80% bobot, kurang lengkap di bawah itu, salah bila tidak ada yang terpenuhi; kesalahan fakta menurunkan satu tingkat. Kunci non-pointer lama yang belum diberi bobot tetap memakai aturan lama (sekitar 80% unsur lengkap = lengkap) sampai Anda menekan <b>Bagi rata</b> atau membuat kunci ulang. Jawaban benar di luar kunci ikut dihitung (ditandai untuk dicek). Soal poster: skor kriteria diskalakan ke 3 (boleh berdesimal); pembulatan hanya pada nilai akhir.</td></tr></table>
   <p><b>Nilai akhir</b> = total poin semua jenis soal &divide; skor maksimal &times; 100, dibulatkan. Peringkat memakai total poin; poin sama berarti peringkat sama.</p></div>
   <div class="card"><h2>Pasang di GitHub dan pakai offline</h2><ol class="g">
   <li>Di github.com buat repositori <b>publik</b> (misal <i>korektor-fleksibel</i>). Isinya hanya aplikasi, tanpa data siswa.</li>
@@ -2491,6 +2503,7 @@ const ON={
   'guru-nama'(el){ S.guru=S.guru||{}; S.guru.nama=el.value.trim(); save(); segarkanNav(); toast('Nama guru tersimpan.'); },
   async 'file-paraf'(el){ const f=el.files[0]; el.value=''; if(!f) return; try{ S.guru=S.guru||{}; S.guru.paraf=await kecilkanParaf(f); save(); render(); toast('Paraf tersimpan.'); }catch(e){ toast('Gambar tidak bisa dibaca.'); } },
   'kualitas-pdf'(el){ try{ localStorage.setItem('korektor_fleksibel_kualitas_pdf',el.value==='standar'?'standar':'tinggi'); }catch(e){} toast('Kualitas PDF: '+(el.value==='standar'?'Standar':'Tinggi')); },
+  'agenda-sekolah'(el){ S.agenda.sekolah=el.value.trim(); save(); },
   'agenda-nama'(el){ S.agenda.nama=el.value.trim()||S.agenda.nama; save(); },
   async 'file-impor'(el){
     const f=el.files[0]; if(!f) return;
@@ -2588,7 +2601,7 @@ document.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.datase
 
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') saveNow(); });
 window.addEventListener('pagehide',()=>{ saveNow(); });
-window.__app={ sanksiResidu, residuAktif, setNilai, absenDariNamaBerkas, isiOtomatisFoto, isPoster, kritPoster, maksPoster, teksKeKrit, kritKeTeks, bacaPoster, setPoster, promptPoster, barisPosterDok, tanggapanPoster, statusLangkah, langkahAktif, LANGKAH, normBS, tampilBS, kodeRancangan, ringkasRancangan, terapkanRancangan, ukuranKotak, tanggalId, kotakParafHTML, ubahNomorKunci, usulNomorJodoh, bandingKunci, tandaiNilaiUlang, promptPerbaruiKunci, kunciKeJson, bagiRataBobot, bobotAktif, infoBobot, setNilai, samaNilai, namaBerkas, labelDok, ketidaksesuaian, sheetCatatanKunci, cocokAbsen, cocokkanBatch, pdfSiswa, unduhZip, normAbsen, huruf, norm, daftarKelas, get S(){return S;}, set S(v){S=v;}, get ui(){return ui;}, skorItem, hitung, peringkat, bacaKunci, bacaHasil, bacaNilai, bangunEntriNilai, terapkanNilai, normalJawaban, docSiswa, bukuRekap, promptKoreksi, promptKunci, promptTranskrip, promptNilai, bangunEntriNilai, bacaNilai, terapkanNilai, bacaTranskrip, bandingA, pesanUmum, silangUraian, perluNilai, ACT, ON, render, isianOtomatis, skorUraian };
+window.__app={ bacaTanda, fmtSkor, sanksiResidu, residuAktif, setNilai, absenDariNamaBerkas, isiOtomatisFoto, isPoster, kritPoster, maksPoster, teksKeKrit, kritKeTeks, bacaPoster, setPoster, promptPoster, barisPosterDok, tanggapanPoster, statusLangkah, langkahAktif, LANGKAH, normBS, tampilBS, kodeRancangan, ringkasRancangan, terapkanRancangan, ukuranKotak, tanggalId, kotakParafHTML, ubahNomorKunci, usulNomorJodoh, bandingKunci, tandaiNilaiUlang, promptPerbaruiKunci, kunciKeJson, bagiRataBobot, bobotAktif, infoBobot, setNilai, samaNilai, namaBerkas, labelDok, ketidaksesuaian, sheetCatatanKunci, cocokAbsen, cocokkanBatch, pdfSiswa, unduhZip, normAbsen, huruf, norm, daftarKelas, get S(){return S;}, set S(v){S=v;}, get ui(){return ui;}, skorItem, hitung, peringkat, bacaKunci, bacaHasil, bacaNilai, bangunEntriNilai, terapkanNilai, normalJawaban, docSiswa, bukuRekap, promptKoreksi, promptKunci, promptTranskrip, promptNilai, bangunEntriNilai, bacaNilai, terapkanNilai, bacaTranskrip, bandingA, pesanUmum, silangUraian, perluNilai, ACT, ON, render, isianOtomatis, skorUraian };
 /* ============ Pemasangan offline (hanya saat dibuka lewat alamat web) ============ */
 function tampilUpdate(reg){
   if($('#updBar')) return;
